@@ -1,0 +1,244 @@
+ハイアンドロー
+#include <iostream>
+
+typedef enum {
+    CLUB = 0,
+    DIAMOND = 1,
+    HEART = 2,
+    SPADE = 3
+} Suit;
+typedef struct {
+    Suit suit;   /* スート（マーク） */
+    int  rank;   /* 1〜13（1=A, 11=J, 12=Q, 13=K） */
+} Card;
+
+std::string SuitToString(Suit suit)
+{
+    // suit => 0,1,2,3
+
+    switch (suit)
+    {
+    case 0: return "club";
+    case 1: return "diamond";
+    case 2: return "heart";
+    case 3: return "spade";
+    }
+    // 0 => clubを返す
+
+    // 1 => diamondを返す
+
+}
+
+
+
+struct TranpCard
+{
+    // 絵柄 => ID(int)
+
+    int artId;
+    // 数字 => int
+
+    int rank;
+    // スート => enum
+
+    Suit suit;
+};
+
+const int maxTranpDeck = 52;
+
+int  SUIT_CUNT = 4;
+
+int MIN_RANK = 1;
+
+int MAX_RANK = 13;
+
+void CreateDeck(Card deck[])
+{
+    // デッキ配列
+
+    int deckValue = 0;
+
+    // スートの列挙型に登録されているスートの数-1（0~3まで）をカード情報に登録する
+
+    for (int i = 0; i < SUIT_CUNT; i++)
+    {
+        //1~13までのランク(数字)をカード情報として登録する
+
+        for (int rank = MIN_RANK; rank <= MAX_RANK; rank++)
+        {
+            // スート型にCast
+
+            deck[deckValue].suit = Suit(i);
+            // ランクを情報を登録
+
+            deck[deckValue].rank = rank;
+            // 次のデッキ配列に情報を登録
+
+            deckValue++;
+        }
+    }
+}
+
+int main()
+{
+    int n = 0;
+
+    TranpCard tranpCards[maxTranpDeck];
+
+    for (int suit_loop = 0; suit_loop <= 3; suit_loop++)
+    {
+        // rank 1~13までのカードを生成する
+
+        // for(変数宣言;ループ継続条件;ループ時の処理)
+
+        for (int rank_loop = 1; rank_loop <= 13; rank_loop++)
+        {
+            TranpCard card;
+            card.rank = rank_loop;
+
+            card.suit = static_cast<Suit>(suit_loop);
+
+            // std::cout << "\nカードの値：" << card.rank;
+            // std::cout << "\nカードのスート：" << SuitToString(card.suit);
+            // 配列のn番目に変数：cardを代入
+
+            tranpCards[n] = card;
+            n++;
+        }
+    }
+
+    // 乱数の初期化
+    std::srand(static_cast<unsigned int>(std::time(nullptr)));
+
+    // シャッフル
+    for (int i = maxTranpDeck - 1; i > 0; i--)
+    {
+        int j = std::rand() % (i + 1);
+        TranpCard temp = tranpCards[i];
+        tranpCards[i] = tranpCards[j];
+        tranpCards[j] = temp;
+    }
+
+    TranpCard drawnCard = tranpCards[0];
+
+    /*std::cout << "カードを引いたよ" << std::endl;
+    std::cout << "カードの値：" << drawnCard.rank << std::endl;
+    std::cout << "スート　　：" << SuitToString(drawnCard.suit) << std::endl;
+    */
+
+    //「次に引く位置（インデックス）」を変更する変数（初期値は0）
+    int current_card_index = 0;
+
+    // ポイント
+    int point = 0;
+
+    for (int i = 0; i <= 51; i++)
+    {
+        // 山札〇の時に返す
+        if (i >= 52)
+        {
+            std::cout << "エラー " ;
+            return 0;
+        }
+        // 【1回目】現在（0番目）のカードを引く
+        TranpCard card1 = tranpCards[current_card_index];
+        std::cout << "1枚目を引いたよ " << current_card_index ;
+        std::cout << "カードの値：" << card1.rank << " / スート：" << SuitToString(card1.suit) << std::endl;
+
+        //「次に引く位置」の変数を変更する（+1 して次のカードへ進める）
+        current_card_index++;
+
+        TranpCard card2 = tranpCards[current_card_index];
+        /*std::cout << "相手のカードを引いたよ " << current_card_index;
+        std::cout << "カードの値：" << card2.rank << " / スート：" << SuitToString(card2.suit) << std::endl;
+        */
+        //「次に引く位置」の変数を変更する（+1 して次のカードへ進める）
+        current_card_index++;
+
+        int x;
+        std::cout << "値は上（０）か下（１）か";
+        std::cin >> x;
+
+        if (x == 0)
+        {
+            if (card1.rank < card2.rank)
+            {
+                std::cout << "おめでとう！あたりだ！\n ";
+                point + 1;
+                std::cout << "ポイント "<< point << std::endl;
+                std::cout << "カードの値：" << card2.rank << " / スート：" << SuitToString(card2.suit) << std::endl << std::endl;
+
+            }
+            else if(card1.rank > card2.rank)
+            {
+                std::cout << "ざんねん！はずれ！ \n ";
+                point - 1;
+                std::cout << "ポイント " << point << std::endl;
+                std::cout << "カードの値：" << card2.rank << " / スート：" << SuitToString(card2.suit) << std::endl << std::endl;
+            }
+            else if (card1.rank == card2.rank)
+            {
+                if (card1.suit < card2.suit)
+                {
+                    std::cout << "おめでとう！あたりだ！ \n ";
+                    point + 1;
+                    std::cout << "ポイント " << point << std::endl;
+                    std::cout << "カードの値：" << card2.rank << " / スート：" << SuitToString(card2.suit) << std::endl << std::endl;
+                }
+                else if (card1.suit > card2.suit)
+                {
+                    std::cout << "ざんねん！はずれ！ \n ";
+                    point - 1;
+                    std::cout << "ポイント " << point << std::endl;
+                    std::cout << "カードの値：" << card2.rank << " / スート：" << SuitToString(card2.suit) << std::endl << std::endl;
+                }
+
+            }
+            else
+            {
+                std::cout << "エラー\n ";
+            }
+        }
+        if (x == 1)
+        {
+            if (card1.rank > card2.rank)
+            {
+                std::cout << "おめでとう！あたりだ！ \n ";
+                point + 1;
+                std::cout << "ポイント " << point << std::endl;
+                std::cout << "カードの値：" << card2.rank << " / スート：" << SuitToString(card2.suit) << std::endl << std::endl;
+            }
+            else if (card1.rank < card2.rank)
+            {
+                std::cout << "ざんねん！はずれ！ \n ";
+                point - 1;
+                std::cout << "ポイント " << point << std::endl;
+                std::cout << "カードの値：" << card2.rank << " / スート：" << SuitToString(card2.suit) << std::endl << std::endl;
+            }
+            else if (card1.rank == card2.rank)
+            {
+                if (card1.suit > card2.suit)
+                {
+                    std::cout << "おめでとう！あたりだ！ \n ";
+                    point + 1;
+                    std::cout << "ポイント " << point << std::endl;
+                    std::cout << "カードの値：" << card2.rank << " / スート：" << SuitToString(card2.suit) << std::endl << std::endl;
+                }
+                else if (card1.suit < card2.suit)
+                {
+                    std::cout << "ざんねん！はずれ！ \n ";
+                    point - 1;
+                    std::cout << "ポイント " << point << std::endl;
+                    std::cout << "カードの値：" << card2.rank << " / スート：" << SuitToString(card2.suit) << std::endl << std::endl;
+                }
+
+            }
+
+            else
+            {
+                std::cout << "エラー\n ";
+            }
+        }
+
+    }
+}
